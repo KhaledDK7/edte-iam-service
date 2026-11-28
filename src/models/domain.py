@@ -56,3 +56,52 @@ class IamDataset(_Strict):
     users: list[Actor] = Field(default_factory=list)
     roles: list[Role] = Field(default_factory=list)
     policies: list[Grant] = Field(default_factory=list)
+
+
+class Permission(BaseModel):
+    """One effective permission: an action on a resource and how the actor gets it."""
+
+    resource_urn: ResourceUrn
+    action: Action
+    delegation_chain: list[RoleUrn] = Field(
+        description="Roles from the actor's assigned role up to the role that grants the action."
+    )
+
+
+class EffectivePermissions(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "actor_urn": "urn:actor:intern_khaled",
+                    "permissions": [
+                        {
+                            "resource_urn": "urn:resource:billing_db:table:invoices",
+                            "action": "WRITE",
+                            "delegation_chain": ["urn:role:intern", "urn:role:finance_operator"],
+                        }
+                    ],
+                }
+            ]
+        }
+    )
+
+    actor_urn: ActorUrn
+    permissions: list[Permission]
+
+
+class AccessPath(BaseModel):
+    path: list[str] = Field(description="URNs from the actor, through roles, to the resource.")
+    action: Action = Field(description="The action granted by the last step of the path.")
+
+
+class PathsResponse(BaseModel):
+    actor_urn: ActorUrn
+    resource_urn: ResourceUrn
+    paths: list[AccessPath]
+
+
+class CyclesResponse(BaseModel):
+    cycles: list[list[RoleUrn]] = Field(
+        description="Each entry is a group of roles that inherit from each other in a circle."
+    )

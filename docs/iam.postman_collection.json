@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "edte-iam-service (Team 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ingest sample data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/iam/ingest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "iam",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"users\": [\n    {\n      \"urn\": \"urn:actor:intern_khaled\",\n      \"name\": \"Khaled\",\n      \"department\": \"Finance\",\n      \"roles\": [\n        \"urn:role:intern\"\n      ]\n    },\n    {\n      \"urn\": \"urn:actor:usr_1001\",\n      \"name\": \"Alice\",\n      \"department\": \"Finance\",\n      \"roles\": [\n        \"urn:role:accountant\"\n      ]\n    },\n    {\n      \"urn\": \"urn:actor:usr_1002\",\n      \"name\": \"Omar\",\n      \"department\": \"Finance\",\n      \"roles\": [\n        \"urn:role:department_head\"\n      ]\n    },\n    {\n      \"urn\": \"urn:actor:usr_1003\",\n      \"name\": \"Jake\",\n      \"department\": \"Management\",\n      \"roles\": [\n        \"urn:role:executive\"\n      ]\n    },\n    {\n      \"urn\": \"urn:actor:usr_1024\",\n      \"name\": \"Jeff\",\n      \"department\": \"Payments\",\n      \"roles\": [\n        \"urn:role:payment_creator\",\n        \"urn:role:payment_approver\"\n      ]\n    },\n    {\n      \"urn\": \"urn:actor:usr_2001\",\n      \"name\": \"Lucy\",\n      \"department\": \"Audit\",\n      \"roles\": [\n        \"urn:role:auditor_a\"\n      ]\n    }\n  ],\n  \"roles\": [\n    {\n      \"urn\": \"urn:role:intern\",\n      \"name\": \"Intern\",\n      \"inherits_from\": [\n        \"urn:role:finance_operator\"\n      ]\n    },\n    {\n      \"urn\": \"urn:role:finance_operator\",\n      \"name\": \"Finance Operator\",\n      \"inherits_from\": [\n        \"urn:role:accountant\"\n      ]\n    },\n    {\n      \"urn\": \"urn:role:accountant\",\n      \"name\": \"Accountant\",\n      \"inherits_from\": [\n        \"urn:role:finance_manager\"\n      ]\n    },\n    {\n      \"urn\": \"urn:role:finance_manager\",\n      \"name\": \"Finance Manager\",\n      \"inherits_from\": [\n        \"urn:role:department_head\"\n      ]\n    },\n    {\n      \"urn\": \"urn:role:department_head\",\n      \"name\": \"Department Head\",\n      \"inherits_from\": [\n        \"urn:role:executive\"\n      ]\n    },\n    {\n      \"urn\": \"urn:role:executive\",\n      \"name\": \"Executive\",\n      \"inherits_from\": []\n    },\n    {\n      \"urn\": \"urn:role:payment_creator\",\n      \"name\": \"Payment Creator\",\n      \"inherits_from\": []\n    },\n    {\n      \"urn\": \"urn:role:payment_approver\",\n      \"name\": \"Payment Approver\",\n      \"inherits_from\": []\n    },\n    {\n      \"urn\": \"urn:role:auditor_a\",\n      \"name\": \"Auditor A\",\n      \"inherits_from\": [\n        \"urn:role:auditor_b\"\n      ]\n    },\n    {\n      \"urn\": \"urn:role:auditor_b\",\n      \"name\": \"Auditor B\",\n      \"inherits_from\": [\n        \"urn:role:auditor_a\"\n      ]\n    }\n  ],\n  \"policies\": [\n    {\n      \"role\": \"urn:role:finance_operator\",\n      \"resource\": \"urn:resource:billing_db:table:invoices\",\n      \"action\": \"WRITE\"\n    },\n    {\n      \"role\": \"urn:role:accountant\",\n      \"resource\": \"urn:resource:finance_db:table:ledger\",\n      \"action\": \"READ\"\n    },\n    {\n      \"role\": \"urn:role:finance_manager\",\n      \"resource\": \"urn:resource:billing_db:table:invoices\",\n      \"action\": \"READ\"\n    },\n    {\n      \"role\": \"urn:role:department_head\",\n      \"resource\": \"urn:resource:finance_db:table:reports\",\n      \"action\": \"READ\"\n    },\n    {\n      \"role\": \"urn:role:executive\",\n      \"resource\": \"urn:resource:audit_db:table:audit_log\",\n      \"action\": \"READ\"\n    },\n    {\n      \"role\": \"urn:role:payment_creator\",\n      \"resource\": \"urn:resource:billing_db:table:payments\",\n      \"action\": \"WRITE\"\n    },\n    {\n      \"role\": \"urn:role:payment_approver\",\n      \"resource\": \"urn:resource:billing_db:procedure:approve_payment\",\n      \"action\": \"EXECUTE\"\n    },\n    {\n      \"role\": \"urn:role:auditor_b\",\n      \"resource\": \"urn:resource:audit_db:table:audit_log\",\n      \"action\": \"READ\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Effective permissions: Khaled",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/iam/actors/urn:actor:intern_khaled/effective-permissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "iam",
+            "actors",
+            "urn:actor:intern_khaled",
+            "effective-permissions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Effective permissions: Lucy (circular roles)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/iam/actors/urn:actor:usr_2001/effective-permissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "iam",
+            "actors",
+            "urn:actor:usr_2001",
+            "effective-permissions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Effective permissions: unknown actor (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/iam/actors/urn:actor:ghost/effective-permissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "iam",
+            "actors",
+            "urn:actor:ghost",
+            "effective-permissions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Paths: Khaled to invoices",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/iam/paths?actor_urn=urn:actor:intern_khaled&resource_urn=urn:resource:billing_db:table:invoices",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "iam",
+            "paths"
+          ],
+          "query": [
+            {
+              "key": "actor_urn",
+              "value": "urn:actor:intern_khaled"
+            },
+            {
+              "key": "resource_urn",
+              "value": "urn:resource:billing_db:table:invoices"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Circular role inheritance",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/iam/conflicts/cycles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "iam",
+            "conflicts",
+            "cycles"
+          ]
+        }
+      }
+    }
+  ]
+}

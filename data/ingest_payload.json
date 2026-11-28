@@ -1,0 +1,161 @@
+{
+  "users": [
+    {
+      "urn": "urn:actor:intern_khaled",
+      "name": "Khaled",
+      "department": "Finance",
+      "roles": [
+        "urn:role:intern"
+      ]
+    },
+    {
+      "urn": "urn:actor:usr_1001",
+      "name": "Alice",
+      "department": "Finance",
+      "roles": [
+        "urn:role:accountant"
+      ]
+    },
+    {
+      "urn": "urn:actor:usr_1002",
+      "name": "Omar",
+      "department": "Finance",
+      "roles": [
+        "urn:role:department_head"
+      ]
+    },
+    {
+      "urn": "urn:actor:usr_1003",
+      "name": "Jake",
+      "department": "Management",
+      "roles": [
+        "urn:role:executive"
+      ]
+    },
+    {
+      "urn": "urn:actor:usr_1024",
+      "name": "Jeff",
+      "department": "Payments",
+      "roles": [
+        "urn:role:payment_creator",
+        "urn:role:payment_approver"
+      ]
+    },
+    {
+      "urn": "urn:actor:usr_2001",
+      "name": "Lucy",
+      "department": "Audit",
+      "roles": [
+        "urn:role:auditor_a"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "urn": "urn:role:intern",
+      "name": "Intern",
+      "inherits_from": [
+        "urn:role:finance_operator"
+      ]
+    },
+    {
+      "urn": "urn:role:finance_operator",
+      "name": "Finance Operator",
+      "inherits_from": [
+        "urn:role:accountant"
+      ]
+    },
+    {
+      "urn": "urn:role:accountant",
+      "name": "Accountant",
+      "inherits_from": [
+        "urn:role:finance_manager"
+      ]
+    },
+    {
+      "urn": "urn:role:finance_manager",
+      "name": "Finance Manager",
+      "inherits_from": [
+        "urn:role:department_head"
+      ]
+    },
+    {
+      "urn": "urn:role:department_head",
+      "name": "Department Head",
+      "inherits_from": [
+        "urn:role:executive"
+      ]
+    },
+    {
+      "urn": "urn:role:executive",
+      "name": "Executive",
+      "inherits_from": []
+    },
+    {
+      "urn": "urn:role:payment_creator",
+      "name": "Payment Creator",
+      "inherits_from": []
+    },
+    {
+      "urn": "urn:role:payment_approver",
+      "name": "Payment Approver",
+      "inherits_from": []
+    },
+    {
+      "urn": "urn:role:auditor_a",
+      "name": "Auditor A",
+      "inherits_from": [
+        "urn:role:auditor_b"
+      ]
+    },
+    {
+      "urn": "urn:role:auditor_b",
+      "name": "Auditor B",
+      "inherits_from": [
+        "urn:role:auditor_a"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "role": "urn:role:finance_operator",
+      "resource": "urn:resource:billing_db:table:invoices",
+      "action": "WRITE"
+    },
+    {
+      "role": "urn:role:accountant",
+      "resource": "urn:resource:finance_db:table:ledger",
+      "action": "READ"
+    },
+    {
+      "role": "urn:role:finance_manager",
+      "resource": "urn:resource:billing_db:table:invoices",
+      "action": "READ"
+    },
+    {
+      "role": "urn:role:department_head",
+      "resource": "urn:resource:finance_db:table:reports",
+      "action": "READ"
+    },
+    {
+      "role": "urn:role:executive",
+      "resource": "urn:resource:audit_db:table:audit_log",
+      "action": "READ"
+    },
+    {
+      "role": "urn:role:payment_creator",
+      "resource": "urn:resource:billing_db:table:payments",
+      "action": "WRITE"
+    },
+    {
+      "role": "urn:role:payment_approver",
+      "resource": "urn:resource:billing_db:procedure:approve_payment",
+      "action": "EXECUTE"
+    },
+    {
+      "role": "urn:role:auditor_b",
+      "resource": "urn:resource:audit_db:table:audit_log",
+      "action": "READ"
+    }
+  ]
+}

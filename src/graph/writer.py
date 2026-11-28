@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import LiteralString
 
 from neo4j import Driver, ManagedTransaction
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from src.graph.queries import detect_cycles
 from src.models.domain import IamDataset
 
 CONSTRAINTS_FILE = Path(__file__).resolve().parents[2] / "schema" / "constraints.cypher"
@@ -66,6 +67,10 @@ class IngestSummary(BaseModel):
     grants_written: int
     nodes_created: int
     relationships_created: int
+    cycles_detected: list[list[str]] = Field(
+        default_factory=list,
+        description="Groups of roles that inherit from each other in a circle (whole graph).",
+    )
 
 
 def load_constraints(path: Path = CONSTRAINTS_FILE) -> list[str]:
@@ -110,10 +115,12 @@ def ingest_dataset(driver: Driver, dataset: IamDataset) -> IngestSummary:
         for statement in load_constraints():
             session.run(statement).consume()
         nodes, relationships = session.execute_write(_write_all, rows)
+    cycles = detect_cycles(driver)
     return IngestSummary(
         actors_written=len(rows["actors"]),
         roles_written=len(rows["roles"]),
         grants_written=len(rows["grants"]),
         nodes_created=nodes,
         relationships_created=relationships,
+        cycles_detected=cycles,
     )
