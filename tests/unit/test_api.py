@@ -130,6 +130,7 @@ def test_openapi_documents_every_endpoint(fake_driver: FakeDriver) -> None:
         "/api/v1/iam/actors/{actor_urn}/effective-permissions",
         "/api/v1/iam/paths",
         "/api/v1/iam/conflicts/cycles",
+        "/api/v1/iam/conflicts/toxic-combinations",
     }
     for path in schema["paths"].values():
         for operation in path.values():

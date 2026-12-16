@@ -3,7 +3,9 @@ from src.graph.queries import (
     detect_cycles,
     effective_permissions,
     find_paths,
+    toxic_combinations,
 )
+from src.models.domain import Action
 from tests.conftest import FakeDriver
 
 INV = "urn:resource:billing_db:table:invoices"
@@ -62,3 +64,15 @@ def test_detect_cycles_from_graph_edges() -> None:
         }
     )
     assert detect_cycles(driver) == [["a", "b"]]
+
+
+def test_toxic_combinations_passes_both_rules() -> None:
+    driver = FakeDriver({"AS actor": [{"actor": "urn:actor:x"}]})
+    actors = toxic_combinations(driver, (Action.WRITE, INV), (Action.READ, LEDGER))
+    assert actors == ["urn:actor:x"]
+    assert driver.log[0][1] == {
+        "action_a": "WRITE",
+        "resource_a": INV,
+        "action_b": "READ",
+        "resource_b": LEDGER,
+    }

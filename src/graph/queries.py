@@ -4,7 +4,7 @@ from typing import LiteralString
 
 from neo4j import Driver
 
-from src.models.domain import AccessPath, Permission
+from src.models.domain import AccessPath, Action, Permission
 from src.services.cycles import find_cycles
 
 _ACTOR_EXISTS: LiteralString = "MATCH (a:Actor {urn: $actor_urn}) RETURN a.urn AS urn"
@@ -24,6 +24,17 @@ MATCH path = (a:Actor {urn: $actor_urn})
              -[:ASSIGNED_TO|INHERITS_FROM|GRANTS*1..25]->(res:Resource {urn: $resource_urn})
 WHERE all(n IN nodes(path) WHERE size([m IN nodes(path) WHERE m = n]) = 1)
 RETURN [n IN nodes(path) | n.urn] AS nodes, last(relationships(path)).action AS action
+"""
+
+# Two separate MATCH clauses, so both rules may be reached through a shared role chain.
+_TOXIC: LiteralString = """
+MATCH (a:Actor)-[:ASSIGNED_TO]->(:Role)-[:INHERITS_FROM*0..]->(:Role)
+      -[:GRANTS {action: $action_a}]->(:Resource {urn: $resource_a})
+WITH DISTINCT a
+MATCH (a)-[:ASSIGNED_TO]->(:Role)-[:INHERITS_FROM*0..]->(:Role)
+      -[:GRANTS {action: $action_b}]->(:Resource {urn: $resource_b})
+RETURN DISTINCT a.urn AS actor
+ORDER BY actor
 """
 
 _INHERITANCE_EDGES: LiteralString = """
@@ -75,3 +86,18 @@ def fetch_inheritance_edges(driver: Driver) -> list[tuple[str, str]]:
 
 def detect_cycles(driver: Driver) -> list[list[str]]:
     return find_cycles(fetch_inheritance_edges(driver))
+
+
+def toxic_combinations(
+    driver: Driver, rule_a: tuple[Action, str], rule_b: tuple[Action, str]
+) -> list[str]:
+    """Actors whose effective permissions satisfy both (action, resource) rules."""
+    with driver.session() as session:
+        result = session.run(
+            _TOXIC,
+            action_a=rule_a[0].value,
+            resource_a=rule_a[1],
+            action_b=rule_b[0].value,
+            resource_b=rule_b[1],
+        )
+        return [str(r["actor"]) for r in result]

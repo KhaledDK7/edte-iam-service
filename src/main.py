@@ -2,10 +2,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any, cast
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from neo4j import Driver, GraphDatabase
 from neo4j.exceptions import AuthError, ServiceUnavailable
+from pydantic import TypeAdapter, ValidationError
 
 from src.config import settings
 from src.graph.queries import (
@@ -13,15 +14,18 @@ from src.graph.queries import (
     detect_cycles,
     effective_permissions,
     find_paths,
+    toxic_combinations,
 )
 from src.graph.writer import IngestSummary, ingest_dataset
 from src.models.domain import (
+    Action,
     ActorUrn,
     CyclesResponse,
     EffectivePermissions,
     IamDataset,
     PathsResponse,
     ResourceUrn,
+    ToxicCombinationsResponse,
 )
 
 
@@ -132,3 +136,41 @@ def get_paths(actor_urn: ActorUrn, resource_urn: ResourceUrn, driver: DriverDep)
 def get_cycles(driver: DriverDep) -> CyclesResponse:
     """Groups of roles that inherit from each other in a circle. Safe on circular data."""
     return CyclesResponse(cycles=detect_cycles(driver))
+
+
+_RESOURCE_URN: TypeAdapter[str] = TypeAdapter(ResourceUrn)
+
+RuleQuery = Annotated[
+    str,
+    Query(
+        description="ACTION:resource_urn",
+        examples=["WRITE:urn:resource:billing_db:table:payments"],
+    ),
+]
+
+
+def parse_rule(name: str, rule: str) -> tuple[Action, str]:
+    action, _, resource = rule.partition(":")
+    try:
+        return Action(action), _RESOURCE_URN.validate_python(resource)
+    except (ValueError, ValidationError) as exc:
+        raise HTTPException(
+            status_code=422, detail=f"{name} must be ACTION:resource_urn, got: {rule}"
+        ) from exc
+
+
+@app.get(
+    "/api/v1/iam/conflicts/toxic-combinations",
+    response_model=ToxicCombinationsResponse,
+    tags=["IAM"],
+    summary="Actors holding two conflicting permissions",
+    responses={**_UNAVAILABLE, 422: {"description": "Malformed rule"}},
+)
+def get_toxic_combinations(
+    rule_a: RuleQuery, rule_b: RuleQuery, driver: DriverDep
+) -> ToxicCombinationsResponse:
+    """Actors who hold both rules, directly or through inherited roles."""
+    actors = toxic_combinations(
+        driver, parse_rule("rule_a", rule_a), parse_rule("rule_b", rule_b)
+    )
+    return ToxicCombinationsResponse(rule_a=rule_a, rule_b=rule_b, actors=actors)
