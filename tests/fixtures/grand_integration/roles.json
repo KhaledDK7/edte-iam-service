@@ -1,0 +1,12 @@
+[
+  {
+    "urn": "urn:role:bob_intern",
+    "name": "Bob Intern",
+    "inherits_from": ["urn:role:bob_operator"]
+  },
+  {
+    "urn": "urn:role:bob_operator",
+    "name": "Bob Operator",
+    "inherits_from": []
+  }
+]

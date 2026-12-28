@@ -100,3 +100,16 @@ curl.exe "http://localhost:8000/api/v1/iam/conflicts/toxic-combinations?rule_a=W
  
 With the sample data the only actor returned is `urn:actor:usr_1024`.
  
+## Cross-team query (Neo4j Browser)
+ 
+Every actor and the permission they hold on the resources Team 1 owns, following
+`ASSIGNED_TO` and `INHERITS_FROM` up to a `GRANTS` edge:
+ 
+```cypher
+MATCH (a:Actor)-[:ASSIGNED_TO]->(:Role)-[:INHERITS_FROM*0..]->(:Role)-[g:GRANTS]->(r:Resource)
+RETURN DISTINCT a.urn AS actor, g.action AS action, r.urn AS resource
+ORDER BY resource, actor
+```
+ 
+Team 1's seed script (`python -m scripts.seed` in `edte-lineage-service`) creates the
+`Resource` nodes; this service's ingest then attaches `GRANTS` to the same nodes.

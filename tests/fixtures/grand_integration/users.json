@@ -1,0 +1,8 @@
+[
+  {
+    "urn": "urn:actor:intern_bob",
+    "name": "Bob",
+    "department": "Finance",
+    "roles": ["urn:role:bob_intern"]
+  }
+]

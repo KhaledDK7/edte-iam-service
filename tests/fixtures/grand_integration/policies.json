@@ -1,0 +1,7 @@
+[
+  {
+    "role": "urn:role:bob_operator",
+    "resource": "urn:resource:billing_db:table:invoices",
+    "action": "WRITE"
+  }
+]

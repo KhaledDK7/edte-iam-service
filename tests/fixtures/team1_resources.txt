@@ -1,0 +1,6 @@
+urn:resource:billing_db:table:invoices
+urn:resource:billing_db:table:payments
+urn:resource:billing_db:procedure:approve_payment
+urn:resource:finance_db:table:ledger
+urn:resource:finance_db:table:reports
+urn:resource:audit_db:table:audit_log
